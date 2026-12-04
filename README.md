@@ -37,7 +37,7 @@ Viewports covered by the feature map: **390×844**, **768×1024**, and **1440×9
 
 Performance budget in `perf-budget.json`: heap 30 MB, long tasks 2, LCP 2500 ms, CLS 0.1.
 
-`.verify/` is gitignored. Continuous integration uploads it as the `verify-evidence` artifact (kept 14 days, including on failure).
+`.verify/` is gitignored. Continuous integration uploads it as the `verify-evidence` artifact (kept 14 days, including on failure). `actions/upload-artifact` skips dot-directories unless `include-hidden-files` is true, so the workflow sets that and fails the job if the directory is missing.
 
 ## Required status check
 

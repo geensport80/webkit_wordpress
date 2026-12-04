@@ -114,4 +114,5 @@ jobs:
           name: verify-evidence
           path: .verify/
           retention-days: 14
-          if-no-files-found: warn
+          include-hidden-files: true
+          if-no-files-found: error
