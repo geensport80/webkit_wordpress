@@ -1,0 +1,11 @@
+# Default owner. Last matching pattern wins; the paths below are the verification fence.
+* @geensport80
+
+# Verification infrastructure. An agent must not be able to edit the checkers and pass itself.
+/tools/              @geensport80
+/feature-map.json    @geensport80
+/perf-budget.json    @geensport80
+/phpcs.xml.dist      @geensport80
+/package.json        @geensport80
+/AGENTS.md           @geensport80
+/.github/            @geensport80

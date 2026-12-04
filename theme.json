@@ -1,0 +1,104 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "layout": {
+      "contentSize": "840px",
+      "wideSize": "1280px"
+    },
+    "color": {
+      "palette": [
+        {
+          "slug": "brand-primary",
+          "color": "#0F172A",
+          "name": "Brand Primary"
+        },
+        {
+          "slug": "brand-accent",
+          "color": "#2563EB",
+          "name": "Brand Accent"
+        },
+        {
+          "slug": "surface-base",
+          "color": "#FFFFFF",
+          "name": "Surface Base"
+        },
+        {
+          "slug": "surface-muted",
+          "color": "#F8FAFC",
+          "name": "Surface Muted"
+        },
+        {
+          "slug": "ink-primary",
+          "color": "#1E293B",
+          "name": "Ink Primary"
+        },
+        {
+          "slug": "ink-muted",
+          "color": "#64748B",
+          "name": "Ink Muted"
+        }
+      ]
+    },
+    "typography": {
+      "fontSizes": [
+        {
+          "slug": "sm",
+          "size": "0.875rem",
+          "name": "Small"
+        },
+        {
+          "slug": "base",
+          "size": "1rem",
+          "name": "Base"
+        },
+        {
+          "slug": "lg",
+          "size": "1.25rem",
+          "name": "Large"
+        },
+        {
+          "slug": "xl",
+          "size": "1.75rem",
+          "name": "Extra Large"
+        },
+        {
+          "slug": "2xl",
+          "size": "2.5rem",
+          "name": "2X Large"
+        }
+      ]
+    },
+    "spacing": {
+      "units": ["px", "rem", "em", "%"],
+      "spacingSizes": [
+        {
+          "slug": "sm",
+          "size": "1rem",
+          "name": "Small"
+        },
+        {
+          "slug": "md",
+          "size": "2rem",
+          "name": "Medium"
+        },
+        {
+          "slug": "lg",
+          "size": "4rem",
+          "name": "Large"
+        }
+      ]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "var(--wp--preset--color--surface-base)",
+      "text": "var(--wp--preset--color--ink-primary)"
+    },
+    "typography": {
+      "fontSize": "var(--wp--preset--font-size--base)",
+      "lineHeight": "1.6"
+    }
+  }
+}

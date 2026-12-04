@@ -1,0 +1,117 @@
+name: verify
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  WP_CLI_ALLOW_ROOT: "1"
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+          --health-start-period=30s
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mysqli, gd, mbstring, xml, zip, curl
+          tools: composer, wp-cli
+          coverage: none
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install and audit Composer dependencies
+        run: |
+          composer install --no-interaction --prefer-dist
+          composer audit
+
+      - name: Install and audit Node dependencies
+        run: |
+          npm ci
+          npm audit --audit-level=low
+
+      - name: Run static analysis
+        run: |
+          npm run lint:php
+          npm run lint:db
+          npm run lint:comments
+
+      - name: Install WordPress under /tmp/wp-site
+        run: |
+          wp core download --path=/tmp/wp-site --version=7.1.5
+          wp config create --path=/tmp/wp-site --dbname=wordpress_test --dbuser=root --dbpass=root --dbhost=127.0.0.1
+          wp config set DISABLE_WP_CRON true --raw --path=/tmp/wp-site
+          wp core install --path=/tmp/wp-site --url=http://localhost:8888 --title="Theme Verify" --admin_user=admin --admin_password=admin --admin_email=admin@example.com --skip-email
+          ln -sfn "$GITHUB_WORKSPACE" /tmp/wp-site/wp-content/themes/webkit-wordpress
+          wp theme activate webkit-wordpress --path=/tmp/wp-site
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run behaviour and performance verification
+        run: |
+          php -S 0.0.0.0:8888 -t /tmp/wp-site > /tmp/php-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" >/dev/null 2>&1 || true' EXIT
+          ready=0
+          for _ in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://localhost:8888/; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "WordPress did not respond on http://localhost:8888/" >&2
+            cat /tmp/php-server.log >&2 || true
+            exit 1
+          fi
+          set +e
+          npm run verify:behaviour
+          behaviour_status=$?
+          npm run verify:perf
+          perf_status=$?
+          set -e
+          mkdir -p .verify
+          cp /tmp/php-server.log .verify/php-server.log
+          if [ "$behaviour_status" -ne 0 ] || [ "$perf_status" -ne 0 ]; then
+            exit 1
+          fi
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-evidence
+          path: .verify/
+          retention-days: 14
+          if-no-files-found: warn

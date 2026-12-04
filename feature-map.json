@@ -1,0 +1,41 @@
+{
+  "baseUrl": "http://localhost:8888",
+  "features": [
+    {
+      "id": "home-desktop-render",
+      "page": "/",
+      "viewport": { "width": 1440, "height": 900 },
+      "steps": [
+        { "expectVisible": "[data-test='site-header']" },
+        { "expectVisible": "[data-test='hero-cta']" }
+      ]
+    },
+    {
+      "id": "home-tablet-render",
+      "page": "/",
+      "viewport": { "width": 768, "height": 1024 },
+      "steps": [
+        { "expectVisible": "[data-test='site-header']" },
+        { "expectVisible": "[data-test='hero-cta']" }
+      ]
+    },
+    {
+      "id": "mobile-menu-toggle",
+      "page": "/",
+      "viewport": { "width": 390, "height": 844 },
+      "steps": [
+        { "click": "[data-test='mobile-menu-button']" },
+        { "expectVisible": "[data-test='mobile-nav-drawer']" }
+      ]
+    },
+    {
+      "id": "contact-form-validation",
+      "page": "/",
+      "viewport": { "width": 1440, "height": 900 },
+      "steps": [
+        { "click": "[data-test='contact-submit']" },
+        { "expectVisible": "[data-test='contact-error-message']" }
+      ]
+    }
+  ]
+}
