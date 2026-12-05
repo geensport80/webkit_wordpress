@@ -1,7 +1,18 @@
 import { chromium } from 'playwright';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { resolveBaseUrl } from './base-url.mjs';
+import { readRevision } from './revision.mjs';
 
 const map = JSON.parse(await readFile('feature-map.json', 'utf8'));
+let baseUrl;
+let revision;
+try {
+  baseUrl = resolveBaseUrl(map);
+  revision = readRevision();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
+}
 await mkdir('.verify/shots', { recursive: true });
 
 const browser = await chromium.launch();
@@ -21,7 +32,7 @@ for (const feature of map.features) {
   });
 
   try {
-    await page.goto(map.baseUrl + feature.page, { waitUntil: 'networkidle' });
+    await page.goto(baseUrl + feature.page, { waitUntil: 'networkidle' });
 
     for (const step of feature.steps) {
       if (step.click) {
@@ -63,7 +74,13 @@ for (const feature of map.features) {
 await browser.close();
 
 const failed = results.filter((result) => !result.ok);
-const report = { ok: failed.length === 0, results };
+const report = {
+  ok: failed.length === 0,
+  baseUrl,
+  commit: revision.commit,
+  dirty: revision.dirty,
+  results,
+};
 await writeFile('.verify/behaviour.json', JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ ok: report.ok, failed: failed.length, total: results.length }));
 

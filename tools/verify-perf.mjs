@@ -1,7 +1,18 @@
 import { chromium } from 'playwright';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { resolveBaseUrl } from './base-url.mjs';
+import { readRevision } from './revision.mjs';
 
 const map = JSON.parse(await readFile('feature-map.json', 'utf8'));
+let baseUrl;
+let revision;
+try {
+  baseUrl = resolveBaseUrl(map);
+  revision = readRevision();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
+}
 const budget = JSON.parse(await readFile('perf-budget.json', 'utf8'));
 await mkdir('.verify', { recursive: true });
 
@@ -33,7 +44,7 @@ await browser.startTracing(page, {
   path: '.verify/trace.json',
   screenshots: true,
 });
-await page.goto(map.baseUrl + budget.page, { waitUntil: 'networkidle' });
+await page.goto(baseUrl + budget.page, { waitUntil: 'networkidle' });
 await page.mouse.wheel(0, 4000);
 await page.waitForTimeout(1500);
 await browser.stopTracing();
@@ -70,7 +81,14 @@ if (report.longTasks > budget.maxLongTasks) {
 
 await writeFile(
   '.verify/perf.json',
-  JSON.stringify({ report, budget, fails }, null, 2),
+  JSON.stringify({
+    baseUrl,
+    commit: revision.commit,
+    dirty: revision.dirty,
+    report,
+    budget,
+    fails,
+  }, null, 2),
 );
 console.log(report);
 

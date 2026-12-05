@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "lint:php": "vendor/bin/phpcs --standard=phpcs.xml.dist",
+    "lint:php": "php vendor/bin/phpcs --standard=phpcs.xml.dist",
     "lint:db": "node tools/lint-db.mjs",
     "lint:comments": "node tools/lint-comments.mjs",
     "verify:behaviour": "node tools/verify-behaviour.mjs",
