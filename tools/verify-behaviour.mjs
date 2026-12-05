@@ -1,7 +1,9 @@
 import { chromium } from 'playwright';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { resolveBaseUrl } from './base-url.mjs';
 
 const map = JSON.parse(await readFile('feature-map.json', 'utf8'));
+const baseUrl = resolveBaseUrl(map);
 await mkdir('.verify/shots', { recursive: true });
 
 const browser = await chromium.launch();
@@ -21,7 +23,7 @@ for (const feature of map.features) {
   });
 
   try {
-    await page.goto(map.baseUrl + feature.page, { waitUntil: 'networkidle' });
+    await page.goto(baseUrl + feature.page, { waitUntil: 'networkidle' });
 
     for (const step of feature.steps) {
       if (step.click) {

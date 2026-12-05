@@ -14,7 +14,7 @@ Phase 0 and Phase 1 lock the checkers before feature work: code owners, PHPCS (W
 
 ## Verify locally
 
-Requires PHP 8.1+, Composer, Node.js 20+, MySQL 8, and WP-CLI. The theme must be active on WordPress at `http://localhost:8888` (the `baseUrl` in `feature-map.json`).
+Requires PHP 8.1+, Composer, Node.js 20+, MySQL 8, and WP-CLI. Playwright opens the origin in `feature-map.json` (`baseUrl` is `http://localhost:8888`). That is the continuous-integration site. Set `VERIFY_BASE_URL` to a non-blank origin to open a different site; when the variable is unset or blank, the map value is used. The theme must be active at that origin.
 
 ```bash
 composer install
@@ -22,6 +22,13 @@ composer audit
 npm install
 npm audit --audit-level=low
 npx playwright install chromium
+npm run verify
+```
+
+LocalWP at `http://webkit.local`:
+
+```bash
+export VERIFY_BASE_URL=http://webkit.local
 npm run verify
 ```
 
@@ -38,6 +45,39 @@ Viewports covered by the feature map: **390×844**, **768×1024**, and **1440×9
 Performance budget in `perf-budget.json`: heap 30 MB, long tasks 2, LCP 2500 ms, CLS 0.1.
 
 `.verify/` is gitignored. Continuous integration uploads it as the `verify-evidence` artifact (kept 14 days, including on failure). `actions/upload-artifact` skips dot-directories unless `include-hidden-files` is true, so the workflow sets that and fails the job if the directory is missing.
+
+## Windows (cmd.exe, PowerShell, LocalWP)
+
+`npm run verify` is the same command in cmd.exe and in PowerShell. npm runs scripts with cmd.exe on Windows, including when you start it from PowerShell. `lint:php` is `php vendor/bin/phpcs`, so the program token is `php`. A script that starts with `vendor/bin/phpcs` makes cmd.exe take `vendor` as the program (`'vendor' is not recognized`).
+
+`.gitattributes` checks text files out as LF, including when Git `core.autocrlf` is `true`. PHPCS (`Generic.Files.LineEndings.InvalidEOLChar`) rejects CR. On a clone that already has CRLF working copies, rewrite the tree after pulling (this discards uncommitted changes):
+
+```bat
+git restore --source=HEAD --worktree -- .
+```
+
+`php`, `node`, and `npm` must be on `PATH`. Local's site shell provides its PHP 8.2. If that shell does not include Node.js 20, copy the PHP directory (`where php` in the site shell) onto `PATH` in the prompt you use for npm.
+
+From the theme directory in cmd.exe:
+
+```bat
+composer install
+composer audit
+npm install
+npm audit --audit-level=low
+npx playwright install chromium
+set VERIFY_BASE_URL=http://webkit.local
+npm run verify
+```
+
+PowerShell, after the same install commands:
+
+```powershell
+$env:VERIFY_BASE_URL = "http://webkit.local"
+npm run verify
+```
+
+Leave `feature-map.json` at `http://localhost:8888`. A trailing slash on `VERIFY_BASE_URL` is ignored.
 
 ## Required status check
 
@@ -64,7 +104,7 @@ This repository does not change GitHub settings from automation. To enforce the 
 
 ## What continuous integration runs
 
-On every pull request to `main`, the `verify` job:
+On every pull request to `main` or `chore/phase-0-1-setup`, the `verify` job:
 
 - starts MySQL 8.0 (`wordpress_test`, user `root`, password `root` — ephemeral job credentials only)
 - installs PHP 8.2 with `shivammathur/setup-php@v2` (extensions `mysqli, gd, mbstring, xml, zip, curl`; tools `composer`, `wp-cli`) and Node.js 20
@@ -91,3 +131,6 @@ The starter files follow the WordPress action plan, with these corrections:
 - PHPCS is limited to `.php` files. `assets/main.js` is not a PHP sniff target. `WordPress.NamingConventions.PrefixAllGlobals` is set to `webkit_wordpress`.
 - `style.css` records `Tested up to: 7.1`. The guide's starter said 6.6. `wp core download` on 4 Dec 2026 installed WordPress 7.1.5 (core still allows PHP 7.4; this theme requires 8.1). Continuous integration pins `--version=7.1.5` so the job matches the run that produced the evidence. `Requires at least` stays 6.4, matching `minimum_wp_version`. `theme.json` version 3 is applied in full from WordPress 6.6 onward.
 - The PHP built-in server listens on `0.0.0.0:8888` so `http://localhost:8888` (the feature-map `baseUrl`) connects whether the runner resolves localhost to IPv4 or IPv6. `DISABLE_WP_CRON` is set because that server handles one request at a time and a loopback cron request deadlocks it.
+- `lint:php` is `php vendor/bin/phpcs --standard=phpcs.xml.dist`. cmd.exe treats a script whose first token is `vendor/bin/phpcs` as the program `vendor`.
+- `.gitattributes` sets LF line endings for text files so `core.autocrlf=true` does not check out CR, which PHPCS rejects.
+- A non-blank `VERIFY_BASE_URL` replaces `feature-map.json` `baseUrl` for Playwright. The map stays `http://localhost:8888`, which is what continuous integration uses.

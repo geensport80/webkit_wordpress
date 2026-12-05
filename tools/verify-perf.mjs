@@ -1,7 +1,9 @@
 import { chromium } from 'playwright';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { resolveBaseUrl } from './base-url.mjs';
 
 const map = JSON.parse(await readFile('feature-map.json', 'utf8'));
+const baseUrl = resolveBaseUrl(map);
 const budget = JSON.parse(await readFile('perf-budget.json', 'utf8'));
 await mkdir('.verify', { recursive: true });
 
@@ -33,7 +35,7 @@ await browser.startTracing(page, {
   path: '.verify/trace.json',
   screenshots: true,
 });
-await page.goto(map.baseUrl + budget.page, { waitUntil: 'networkidle' });
+await page.goto(baseUrl + budget.page, { waitUntil: 'networkidle' });
 await page.mouse.wheel(0, 4000);
 await page.waitForTimeout(1500);
 await browser.stopTracing();
