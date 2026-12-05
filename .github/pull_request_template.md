@@ -42,7 +42,7 @@ When UI is touched, attach screenshots at widths 390, 768, and 1440. When UI is 
 
 Result on LocalWP:
 
-## Say what was not exercised on a running site
+## Say what was not exercised on a running site.
 
 ### What was not tested
 
