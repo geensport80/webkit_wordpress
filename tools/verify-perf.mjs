@@ -84,6 +84,7 @@ await writeFile(
   JSON.stringify({
     baseUrl,
     commit: revision.commit,
+    prHeadSha: revision.prHeadSha,
     dirty: revision.dirty,
     report,
     budget,
