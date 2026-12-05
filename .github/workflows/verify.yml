@@ -4,7 +4,6 @@ on:
   pull_request:
     branches:
       - main
-      - chore/phase-0-1-setup
 
 permissions:
   contents: read
