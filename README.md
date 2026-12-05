@@ -82,6 +82,7 @@ The starter files follow the WordPress action plan, with these corrections:
 
 - Theme slug and text domain are `webkit-wordpress` (PHP prefix `webkit_wordpress`), not `your-theme-slug`. The theme lives at the repository root.
 - `feature-map.json` includes `home-tablet-render` at 768×1024. The starter map only had 390 and 1440, while the guide still required a 768px capture.
+- `mobile-menu-toggle` and `contact-form-validation` assert `expectHidden` before the click and `expectVisible` after it. A step that only checks the state after the click stays green when the control is already showing and the script does nothing.
 - The `$wpdb` check is `tools/lint-db.mjs` (Node, `path.join`, directory walk). The guide’s `node -e` one-liner is the same rule, but it was line-wrapped in the PDF and concatenates paths, which breaks on Windows.
 - ESLint and TypeScript are not part of this PHP theme. `tools/lint-comments.mjs` enforces the same forbidden comment markers (`todo`, `hack`, `fixme`, `workaround`) and `npm run verify` runs it.
 - `behaviour.json` is `{ "ok": true, "results": [ ... ] }` so a pass is a single field. Per-feature `ok` values are unchanged.

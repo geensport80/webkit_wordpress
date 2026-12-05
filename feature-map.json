@@ -24,6 +24,7 @@
       "page": "/",
       "viewport": { "width": 390, "height": 844 },
       "steps": [
+        { "expectHidden": "[data-test='mobile-nav-drawer']" },
         { "click": "[data-test='mobile-menu-button']" },
         { "expectVisible": "[data-test='mobile-nav-drawer']" }
       ]
@@ -33,6 +34,7 @@
       "page": "/",
       "viewport": { "width": 1440, "height": 900 },
       "steps": [
+        { "expectHidden": "[data-test='contact-error-message']" },
         { "click": "[data-test='contact-submit']" },
         { "expectVisible": "[data-test='contact-error-message']" }
       ]

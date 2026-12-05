@@ -36,6 +36,12 @@ for (const feature of map.features) {
           timeout: 5000,
         });
       }
+      if (step.expectHidden) {
+        await page.waitForSelector(step.expectHidden, {
+          state: 'hidden',
+          timeout: 5000,
+        });
+      }
     }
 
     if (errors.length > 0) {
