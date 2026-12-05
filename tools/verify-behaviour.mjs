@@ -78,6 +78,7 @@ const report = {
   ok: failed.length === 0,
   baseUrl,
   commit: revision.commit,
+  prHeadSha: revision.prHeadSha,
   dirty: revision.dirty,
   results,
 };

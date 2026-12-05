@@ -78,6 +78,8 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run behaviour and performance verification
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           php -S 0.0.0.0:8888 -t /tmp/wp-site > /tmp/php-server.log 2>&1 &
           SERVER_PID=$!
