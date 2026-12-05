@@ -14,7 +14,7 @@ Phase 0 and Phase 1 lock the checkers before feature work: code owners, PHPCS (W
 
 ## Verify locally
 
-Requires PHP 8.1+, Composer, Node.js 20+, MySQL 8, and WP-CLI. Playwright opens the origin in `feature-map.json` (`baseUrl` is `http://localhost:8888`). That is the continuous-integration site. Set `VERIFY_BASE_URL` to a non-blank origin to open a different site; when the variable is unset or blank, the map value is used. The theme must be active at that origin.
+Requires PHP 8.1+, Composer, Node.js 20+, MySQL 8, and WP-CLI. Playwright opens the origin in `feature-map.json` (`baseUrl` is `http://localhost:8888`). That is the continuous-integration site. Set `VERIFY_BASE_URL` to open a different site; when the variable is unset or blank, the map value is used. Either value must be an absolute `http` or `https` URL (`http://webkit.local` is accepted, `localhost:8888` is rejected). The theme must be active at that origin.
 
 ```bash
 composer install
@@ -39,6 +39,8 @@ npm run verify
 3. `lint:comments` — `tools/lint-comments.mjs` fails on `todo`, `hack`, `fixme`, or `workaround` comments in PHP, JS, and CSS
 4. `verify:behaviour` — Playwright walks `feature-map.json` and writes `.verify/behaviour.json` plus `.verify/shots/`
 5. `verify:perf` — writes `.verify/perf.json` and `.verify/trace.json`
+
+`behaviour.json` and `perf.json` both record `baseUrl`, `commit` (`git rev-parse HEAD`), and `dirty` (`git status --porcelain` was non-empty). A pass is still `behaviour.json` `"ok": true` and an empty `perf.json` `fails` list.
 
 Viewports covered by the feature map: **390×844**, **768×1024**, and **1440×900**.
 
@@ -77,7 +79,7 @@ $env:VERIFY_BASE_URL = "http://webkit.local"
 npm run verify
 ```
 
-Leave `feature-map.json` at `http://localhost:8888`. A trailing slash on `VERIFY_BASE_URL` is ignored.
+Leave `feature-map.json` at `http://localhost:8888`. `VERIFY_BASE_URL` must include the scheme (`http://` or `https://`). A trailing slash is ignored.
 
 ## Required status check
 
@@ -125,7 +127,7 @@ The starter files follow the WordPress action plan, with these corrections:
 - `mobile-menu-toggle` and `contact-form-validation` assert `expectHidden` before the click and `expectVisible` after it. A step that only checks the state after the click stays green when the control is already showing and the script does nothing.
 - The `$wpdb` check is `tools/lint-db.mjs` (Node, `path.join`, directory walk). The guide’s `node -e` one-liner is the same rule, but it was line-wrapped in the PDF and concatenates paths, which breaks on Windows.
 - ESLint and TypeScript are not part of this PHP theme. `tools/lint-comments.mjs` enforces the same forbidden comment markers (`todo`, `hack`, `fixme`, `workaround`) and `npm run verify` runs it.
-- `behaviour.json` is `{ "ok": true, "results": [ ... ] }` so a pass is a single field. Per-feature `ok` values are unchanged.
+- `behaviour.json` keeps `"ok": true` as the pass field, and also records `baseUrl`, `commit`, and `dirty`. `perf.json` records those three fields beside `report`, `budget`, and `fails`. Per-feature `ok` values are unchanged.
 - The mobile drawer includes a home link. With no menu saved in the database, `wp_nav_menu( ..., 'fallback_cb' => false )` prints nothing, and Playwright treats an empty box as not visible.
 - Workflow and job are both named `verify` so the required check name is unambiguous.
 - PHPCS is limited to `.php` files. `assets/main.js` is not a PHP sniff target. `WordPress.NamingConventions.PrefixAllGlobals` is set to `webkit_wordpress`.
@@ -133,4 +135,4 @@ The starter files follow the WordPress action plan, with these corrections:
 - The PHP built-in server listens on `0.0.0.0:8888` so `http://localhost:8888` (the feature-map `baseUrl`) connects whether the runner resolves localhost to IPv4 or IPv6. `DISABLE_WP_CRON` is set because that server handles one request at a time and a loopback cron request deadlocks it.
 - `lint:php` is `php vendor/bin/phpcs --standard=phpcs.xml.dist`. cmd.exe treats a script whose first token is `vendor/bin/phpcs` as the program `vendor`.
 - `.gitattributes` sets LF line endings for text files so `core.autocrlf=true` does not check out CR, which PHPCS rejects.
-- A non-blank `VERIFY_BASE_URL` replaces `feature-map.json` `baseUrl` for Playwright. The map stays `http://localhost:8888`, which is what continuous integration uses.
+- A non-blank `VERIFY_BASE_URL` replaces `feature-map.json` `baseUrl` for Playwright. The map stays `http://localhost:8888`, which is what continuous integration uses. The chosen value must be an absolute http(s) URL. `localhost:8888` is rejected.
