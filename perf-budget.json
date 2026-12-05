@@ -1,0 +1,7 @@
+{
+  "page": "/",
+  "maxHeapMB": 30,
+  "maxLongTasks": 2,
+  "maxLcpMs": 2500,
+  "maxCls": 0.1
+}

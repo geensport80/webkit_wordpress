@@ -1,0 +1,21 @@
+{
+  "name": "webkit-wordpress",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WordPress theme with paved-road verification.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint:php": "vendor/bin/phpcs --standard=phpcs.xml.dist",
+    "lint:db": "node tools/lint-db.mjs",
+    "lint:comments": "node tools/lint-comments.mjs",
+    "verify:behaviour": "node tools/verify-behaviour.mjs",
+    "verify:perf": "node tools/verify-perf.mjs",
+    "verify": "npm run lint:php && npm run lint:db && npm run lint:comments && npm run verify:behaviour && npm run verify:perf"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}
